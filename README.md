@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Benalgodev/einvoice-core/actions/workflows/ci.yml/badge.svg)](https://github.com/Benalgodev/einvoice-core/actions)
 
-Noyau Python pour la facturation électronique européenne : modèle sémantique **EN 16931**, chaîne de calcul des totaux, ventilation TVA, lecture et écriture **UBL 2.1** et **CII**.
+Noyau Python pour la facturation électronique européenne : modèle sémantique **EN 16931**, chaîne de calcul des totaux, ventilation TVA, lecture et écriture **UBL 2.1** et **CII**, lecture **Factur-X**.
 
 ## Pourquoi
 
@@ -27,12 +27,23 @@ from einvoice_core import read_ubl, write_cii
 open("facture_cii.xml", "wb").write(write_cii(read_ubl("facture.xml")))
 ```
 
+Contrôler les totaux d'un PDF Factur-X (extra `facturx`) :
+
+```python
+from einvoice_core import check_totals, read_facturx
+
+for ecart in check_totals(read_facturx("facture.pdf")):
+    print(ecart)
+```
+
 ## Ce qui est couvert
 
 - Modèle : BG-4/BG-7 (parties), BG-20/21 (remises et charges document), BG-25 (lignes), BG-22/23 (totaux et ventilation)
 - Catégories TVA UNTDID 5305 : S, Z, E, AE, K, G, O
 - Calcul TVA par couple (catégorie, taux), arrondi `ROUND_HALF_UP` au centime
 - Factures et avoirs (`CreditNote` UBL, type 381), échéance et conditions de paiement
+
+Factur-X : profils BASIC, EN 16931 et EXTENDED. MINIMUM et BASIC WL sont refusés, car sans lignes les totaux ne sont pas vérifiables.
 
 Limite connue : les livraisons intracommunautaires (catégorie K) exigent une date et un pays de livraison (BR-IC-11, BR-IC-12), que le modèle ne porte pas encore.
 

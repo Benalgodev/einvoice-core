@@ -1,5 +1,5 @@
 # NOTES — einvoice-core
-- Python ≥ 3.10, aucune dépendance runtime ; dev : pytest + ruff (line-length 100). CI : GitHub Actions 3.10/3.12.
+- Python ≥ 3.10, aucune dépendance runtime obligatoire (extra `facturx` : pypdf, importé à l'usage) ; dev : pytest + ruff (line-length 100). CI : GitHub Actions 3.10/3.12.
 - Montants en `Decimal`, arrondi ROUND_HALF_UP au centime (`totals.r2`).
 - TVA calculée par groupe (catégorie, taux) sur base arrondie, jamais ligne à ligne.
 - `Invoice.declared` (DeclaredTotals) = totaux lus dans le fichier ; None = absent donc ignoré.
@@ -10,4 +10,5 @@
 - `write_ubl` / `write_cii` (write.py) : totaux toujours recalculés, `declared` jamais recopié ; ordre des éléments = XSD.
 - 381 → racine UBL `CreditNote` ; BT-9 y passe par PaymentMeans (pas de DueDate).
 - Catégorie O : pas de taux écrit (BR-O-05). Motif BT-120 absent hors S/Z → ValueError.
+- `read_facturx` : noms de pièce jointe dans XML_NAMES ; MINIMUM et BASIC WL refusés (pas de lignes).
 - Limite : catégorie K sans date ni pays de livraison (BR-IC-11/12), absents du modèle.

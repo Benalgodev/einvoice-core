@@ -13,7 +13,8 @@ authors = [{ name = "Bénédiction Mulemba" }]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.5"]
+facturx = ["pypdf>=5"]
+dev = ["einvoice-core[facturx]", "pytest>=8", "ruff>=0.5"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/einvoice_core"]

@@ -4,7 +4,7 @@
 - [x] Lecture UBL 2.1
 - [x] Contrôle des écarts : totaux déclarés vs recalculés, rapport par règle BR-*
 - [x] Lecture CII (UN/CEFACT D16B)
-- [ ] Écriture UBL et CII depuis le modèle
+- [x] Écriture UBL et CII depuis le modèle
 - [ ] Factur-X : extraction du XML embarqué dans le PDF/A-3
 - [ ] Exécution des Schematron officiels EN 16931 (via SaxonC)
 - [ ] Profil CIUS français (champs obligatoires de la réforme 2026)

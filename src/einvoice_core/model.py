@@ -56,8 +56,9 @@ class InvoiceLine:
     vat_rate: Decimal               # BT-152
     name: str = ""                  # BT-153
     base_quantity: Decimal = Decimal(1)  # BT-149
-    line_allowances: Decimal = Decimal(0)
-    line_charges: Decimal = Decimal(0)
+    line_allowances: Decimal = Decimal(0)  # somme des BT-136
+    line_charges: Decimal = Decimal(0)     # somme des BT-141
+    unit_code: str = "C62"          # BT-130 (UN/ECE Rec 20 ; C62 = unité)
 
     @property
     def net_amount(self) -> Decimal:
@@ -92,3 +93,5 @@ class Invoice:
     prepaid_amount: Decimal = Decimal(0)     # BT-113
     rounding_amount: Decimal = Decimal(0)    # BT-114
     declared: DeclaredTotals = field(default_factory=DeclaredTotals)
+    due_date: date | None = None             # BT-9
+    payment_terms: str | None = None         # BT-20

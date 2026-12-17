@@ -7,4 +7,7 @@
 - Piège : catégorie ≠ S impose taux 0 (ValueError dans compute_totals).
 - Données de test fictives uniquement (tests/fixtures).
 - `read_cii` : XPath BT→CII dans cii.py ; dates format 102 seul ; CII et UBL de test donnent le même `Invoice`.
-- Suite : écriture UBL/CII depuis le modèle (round-trip avec les lecteurs).
+- `write_ubl` / `write_cii` (write.py) : totaux toujours recalculés, `declared` jamais recopié ; ordre des éléments = XSD.
+- 381 → racine UBL `CreditNote` ; BT-9 y passe par PaymentMeans (pas de DueDate).
+- Catégorie O : pas de taux écrit (BR-O-05). Motif BT-120 absent hors S/Z → ValueError.
+- Limite : catégorie K sans date ni pays de livraison (BR-IC-11/12), absents du modèle.

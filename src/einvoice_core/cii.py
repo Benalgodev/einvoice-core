@@ -64,6 +64,14 @@ def _party(el: ET.Element | None) -> Party:
     )
 
 
+def _line_sum(ln: ET.Element, is_charge: bool) -> Decimal:
+    """Somme des remises (BT-136) ou des charges (BT-141) d'une ligne."""
+    path = "ram:SpecifiedLineTradeSettlement/ram:SpecifiedTradeAllowanceCharge"
+    return sum((_d(ac, "ram:ActualAmount") for ac in ln.findall(path, NS)
+                if (_t(ac, "ram:ChargeIndicator/udt:Indicator") == "true") is is_charge),
+               Decimal(0))
+
+
 def read_cii(source: str | Path | bytes) -> Invoice:
     """Lit un XML CII et retourne l'`Invoice` correspondant (totaux déclarés inclus)."""
     root = ET.fromstring(source) if isinstance(source, bytes) else ET.parse(source).getroot()
@@ -73,6 +81,7 @@ def read_cii(source: str | Path | bytes) -> Invoice:
     for ln in root.findall(f"{_TX}/ram:IncludedSupplyChainTradeLineItem", NS):
         tax = ln.find("ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax", NS)
         price = "ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice"
+        qty = ln.find("ram:SpecifiedLineTradeDelivery/ram:BilledQuantity", NS)
         lines.append(InvoiceLine(
             line_id=_t(ln, "ram:AssociatedDocumentLineDocument/ram:LineID", ""),  # BT-126
             quantity=_d(ln, "ram:SpecifiedLineTradeDelivery/ram:BilledQuantity"),  # BT-129
@@ -81,6 +90,9 @@ def read_cii(source: str | Path | bytes) -> Invoice:
             vat_category=VatCategory(_t(tax, "ram:CategoryCode")),                 # BT-151
             vat_rate=_d(tax, "ram:RateApplicablePercent"),                         # BT-152
             name=_t(ln, "ram:SpecifiedTradeProduct/ram:Name", ""),                 # BT-153
+            line_allowances=_line_sum(ln, is_charge=False),
+            line_charges=_line_sum(ln, is_charge=True),
+            unit_code=(qty.get("unitCode") if qty is not None else None) or "C62",  # BT-130
         ))
     acs = []
     for ac in root.findall(f"{_SET}/ram:SpecifiedTradeAllowanceCharge", NS):
@@ -91,6 +103,12 @@ def read_cii(source: str | Path | bytes) -> Invoice:
             vat_rate=_d(ac, "ram:CategoryTradeTax/ram:RateApplicablePercent"),
             reason=_t(ac, "ram:Reason"),                             # BT-97 / BT-104
         ))
+    exemptions = {}
+    for tax in root.findall(f"{_SET}/ram:ApplicableTradeTax", NS):
+        if reason := _t(tax, "ram:ExemptionReason"):                 # BT-120
+            exemptions[VatCategory(_t(tax, "ram:CategoryCode"))] = reason
+    terms = f"{_SET}/ram:SpecifiedTradePaymentTerms"
+    due = f"{terms}/ram:DueDateDateTime/udt:DateTimeString"
     summ = root.find(_SUM, NS)
     return Invoice(
         number=_t(root, "rsm:ExchangedDocument/ram:ID", ""),                       # BT-1
@@ -102,6 +120,9 @@ def read_cii(source: str | Path | bytes) -> Invoice:
         buyer=_party(root.find(f"{_AGR}/ram:BuyerTradeParty", NS)),
         lines=lines,
         allowances_charges=acs,
+        exemption_reasons=exemptions,
+        due_date=_parse_date(root, due) if _t(root, due) else None,                # BT-9
+        payment_terms=_t(root, f"{terms}/ram:Description"),                        # BT-20
         prepaid_amount=_d(summ, "ram:TotalPrepaidAmount"),                         # BT-113
         rounding_amount=_d(summ, "ram:RoundingAmount"),                            # BT-114
         declared=DeclaredTotals(

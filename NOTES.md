@@ -11,4 +11,5 @@
 - 381 → racine UBL `CreditNote` ; BT-9 y passe par PaymentMeans (pas de DueDate).
 - Catégorie O : pas de taux écrit (BR-O-05). Motif BT-120 absent hors S/Z → ValueError.
 - `read_facturx` : noms de pièce jointe dans XML_NAMES ; MINIMUM et BASIC WL refusés (pas de lignes).
+- `schematron.validate` (extra `schematron` : saxonche) : XSLT officiels téléchargés, version et SHA-256 figés ; pour monter de version, changer RULES_VERSION et les deux empreintes.
 - Limite : catégorie K sans date ni pays de livraison (BR-IC-11/12), absents du modèle.

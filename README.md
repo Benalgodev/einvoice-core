@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Benalgodev/einvoice-core/actions/workflows/ci.yml/badge.svg)](https://github.com/Benalgodev/einvoice-core/actions)
 
-Noyau Python pour la facturation électronique européenne : modèle sémantique **EN 16931**, chaîne de calcul des totaux, ventilation TVA, lecture et écriture **UBL 2.1** et **CII**, lecture **Factur-X**.
+Noyau Python pour la facturation électronique européenne : modèle sémantique **EN 16931**, chaîne de calcul des totaux, ventilation TVA, lecture et écriture **UBL 2.1** et **CII**, lecture **Factur-X**, contrôle par les **Schematron officiels**.
 
 ## Pourquoi
 
@@ -35,6 +35,17 @@ from einvoice_core import check_totals, read_facturx
 for ecart in check_totals(read_facturx("facture.pdf")):
     print(ecart)
 ```
+
+Appliquer les règles officielles EN 16931 (extra `schematron`) :
+
+```python
+from einvoice_core.schematron import validate
+
+for violation in validate("facture.xml"):
+    print(violation)      # [BR-CO-15] fatal : …
+```
+
+Les règles de la Commission européenne (licence EUPL) sont téléchargées au premier usage, à une version figée dont l'empreinte est vérifiée.
 
 ## Ce qui est couvert
 

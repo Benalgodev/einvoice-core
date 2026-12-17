@@ -14,7 +14,8 @@ dependencies = []
 
 [project.optional-dependencies]
 facturx = ["pypdf>=5"]
-dev = ["einvoice-core[facturx]", "pytest>=8", "ruff>=0.5"]
+schematron = ["saxonche>=12.5"]
+dev = ["einvoice-core[facturx,schematron]", "pytest>=8", "ruff>=0.5"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/einvoice_core"]
